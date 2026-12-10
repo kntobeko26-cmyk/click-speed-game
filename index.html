@@ -1,41 +1,60 @@
 
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>⚡ Ntobeko's Click Rush</title>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>⚡ Click Rush 2 Player</title>
 <style>
-body{font-family:system-ui,Arial;text-align:center;background:#0f0f0f;color:#fff;padding:16px;margin:0;overflow:hidden}
-h1{color:#ffcc00;font-size:28px;margin:8px 0} .top{display:flex;justify-content:space-between;max-width:400px;margin:0 auto;background:#1a1a1a;padding:10px 14px;border-radius:12px;font-weight:800}
-#score{font-size:60px;font-weight:900;color:#00ff88;margin:6px} #time{font-size:22px}
-#arena{position:relative;height:320px;background:#1a1a1a;border:2px solid #333;border-radius:20px;margin:12px auto;max-width:400px;overflow:hidden}
-#clickBtn{position:absolute;width:110px;height:110px;border-radius:50%;background:#00ff88;border:none;font-size:18px;font-weight:900;cursor:pointer;transition:all .15s;box-shadow:0 0 20px #00ff88}
-#clickBtn.gold{background:#ffcc00;box-shadow:0 0 25px #ffcc00;transform:scale(1.2)}
-#clickBtn.bomb{background:#ff2222;box-shadow:0 0 25px red}
+*{box-sizing:border-box}body{font-family:system-ui,Arial;text-align:center;background:#0f0f0f;color:#fff;padding:12px;margin:0}
+h1{color:#ffcc00;font-size:26px;margin:6px}
+.top{background:#1a1a1a;padding:10px;border-radius:12px;font-weight:800;max-width:420px;margin:0 auto}
+input{padding:10px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;width:42%;font-size:15px;text-align:center}
+.player{max-width:420px;margin:10px auto;padding:14px;border-radius:20px}
+.p1{background:#0022aa;border:2px solid #4488ff}
+.p2{background:#664400;border:2px solid #ffcc00}
+.score{font-size:48px;font-weight:900}
+.bigBtn{width:100%;padding:34px;border:none;border-radius:16px;font-size:24px;font-weight:900;cursor:pointer;margin-top:8px}
+.p1 .bigBtn{background:#4488ff;color:#fff}
+.p2 .bigBtn{background:#ffcc00;color:#000}
 .btn{padding:13px 22px;border-radius:12px;border:none;font-weight:900;font-size:16px;cursor:pointer}
-.btn-green{background:#25D366}.btn-yellow{background:#ffcc00}
-#combo{color:#ffcc00;font-weight:900;height:20px}
+.btn-green{background:#25D366}.btn-yellow{background:#ffcc00;color:#000}
+#winner{font-size:26px;font-weight:900;margin:10px;min-height:32px}
 </style></head><body>
-<h1>⚡ CLICK RUSH ⚡</h1><p style="color:#aaa;margin:4px">Tap the button! Gold = +5, Red = -5, Don't miss!</p>
-<div class="top"><span>🏆 Best: <span id="best">0</span></span><span>⭐ Level: <span id="level">1</span></span><span>⏱️ <span id="time">10</span>s</span></div>
-<div id="score">0</div><div id="combo"></div>
-<div id="arena"><button id="clickBtn" disabled>CLICK!</button></div>
-<button class="btn btn-yellow" id="startBtn">▶️ START GAME</button>
-<p id="result"></p>
-<button class="btn btn-green" id="shareBtn" style="display:none" onclick="share()">📲 Share My Score on WhatsApp</button>
+<h1>⚡ CLICK RUSH ⚡<br><span style="font-size:16px;color:#fff">2 PLAYER BATTLE</span></h1>
+
+<div class="top">
+<input id="name1" value="Player 1" maxlength="10"> <span>VS</span> <input id="name2" value="Player 2" maxlength="10"><br><br>
+⏱️ Time: <span id="time">10</span>s &nbsp; | &nbsp; 🏆 Wins: <span id="wins1">0</span> - <span id="wins2">0</span>
+</div>
+
+<div id="winner"></div>
+
+<div class="player p1">
+<div><span id="label1">Player 1</span> — <span class="score" id="score1">0</span></div>
+<button class="bigBtn" id="btn1" disabled>🔵 TAP! TAP! TAP!</button>
+</div>
+
+<div class="player p2">
+<div><span id="label2">Player 2</span> — <span class="score" id="score2">0</span></div>
+<button class="bigBtn" id="btn2" disabled>🟡 TAP! TAP! TAP!</button>
+</div>
+
+<button class="btn btn-yellow" id="startBtn">▶️ START BATTLE</button>
+<button class="btn btn-green" id="shareBtn" style="display:none" onclick="share()">📲 Share Result on WhatsApp</button>
+<p style="color:#aaa;font-size:13px">Tip: Hold phone sideways, one player each side. No cheating!</p>
+
 <script>
-let score=0,timeLeft=10,timer=null,playing=false,combo=0,level=1;
-let best=localStorage.getItem('best')||0; document.getElementById('best').innerText=best;
-const btn=document.getElementById('clickBtn'), arena=document.getElementById('arena');
-function moveBtn(){let x=Math.random()*(arena.clientWidth-110), y=Math.random()*(arena.clientHeight-110); btn.style.left=x+'px'; btn.style.top=y+'px';
-let r=Math.random(); if(r<0.18){btn.className='';btn.classList.add('gold');btn.innerText='GOLD +5'} else if(r<0.30){btn.className='';btn.classList.add('bomb');btn.innerText='💣 -5'} else {btn.className='';btn.innerText='CLICK!'}}
-btn.onclick=()=>{if(!playing)return; if(btn.classList.contains('gold')){score+=5;combo++} else if(btn.classList.contains('bomb')){score=Math.max(0,score-5);combo=0} else {score+=1;combo++}
-document.getElementById('score').innerText=score;
-document.getElementById('combo').innerText=combo>=3?`🔥 COMBO x${combo} !!!`:''; moveBtn();}
-document.getElementById('startBtn').onclick=()=>{score=0;combo=0;level=1;timeLeft=10;playing=true;document.getElementById('score').innerText=0;document.getElementById('result').innerText='';document.getElementById('shareBtn').style.display='none';document.getElementById('startBtn').innerText='PLAYING...';btn.disabled=false;moveBtn();
-clearInterval(timer); timer=setInterval(()=>{timeLeft--;document.getElementById('time').innerText=timeLeft;
-if(timeLeft==7){level=2;document.getElementById('level').innerText=2}
-if(timeLeft==3){level=3;document.getElementById('level').innerText=3}
-if(timeLeft<=0){clearInterval(timer);playing=false;btn.disabled=true;document.getElementById('startBtn').innerText='PLAY AGAIN';
-let msg=score>60?"👑 YOU ARE A LEGEND!":score>35?"🔥 FAST HANDS!":score>15?"👍 Nice!":"😅 Try Again!"; document.getElementById('result').innerText=`Done! Score: ${score} - ${msg}`;
-if(score>best){best=score;localStorage.setItem('best',best);document.getElementById('best').innerText=best} document.getElementById('shareBtn').style.display='inline-block';}
-},1000);}
-function share(){let t=`I just scored ${score} in CLICK RUSH! ⚡ Can you beat me? Play here: https://kntobeko26-cmyk.github.io/click-speed-game/`; window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+let s1=0,s2=0,timeLeft=10,timer=null,playing=false,w1=0,w2=0,lastWinner="";
+const b1=document.getElementById('btn1'), b2=document.getElementById('btn2');
+b1.onclick=()=>{if(!playing)return; s1++; document.getElementById('score1').innerText=s1; b1.style.transform='scale(.95)'; setTimeout(()=>b1.style.transform='scale(1)',50)};
+b2.onclick=()=>{if(!playing)return; s2++; document.getElementById('score2').innerText=s2; b2.style.transform='scale(.95)'; setTimeout(()=>b2.style.transform='scale(1)',50)};
+document.getElementById('startBtn').onclick=()=>{
+let n1=document.getElementById('name1').value||'Player 1', n2=document.getElementById('name2').value||'Player 2';
+document.getElementById('label1').innerText=n1; document.getElementById('label2').innerText=n2;
+s1=0;s2=0;timeLeft=10;playing=true; document.getElementById('score1').innerText=0; document.getElementById('score2').innerText=0; document.getElementById('winner').innerText=''; document.getElementById('shareBtn').style.display='none'; document.getElementById('startBtn').innerText='FIGHTING...'; b1.disabled=false; b2.disabled=false;
+clearInterval(timer); timer=setInterval(()=>{
+timeLeft--; document.getElementById('time').innerText=timeLeft;
+if(timeLeft<=0){clearInterval(timer);playing=false;b1.disabled=true;b2.disabled=true;document.getElementById('startBtn').innerText='REMATCH 🔁';
+let n1=document.getElementById('label1').innerText, n2=document.getElementById('label2').innerText;
+if(s1>s2){lastWinner=`🏆 ${n1} WINS! ${s1} vs ${s2}`; w1++;} else if(s2>s1){lastWinner=`🏆 ${n2} WINS! ${s2} vs ${s1}`; w2++;} else {lastWinner=`🤝 DRAW! ${s1} vs ${s2} — Rematch!`}
+document.getElementById('winner').innerText=lastWinner; document.getElementById('wins1').innerText=w1; document.getElementById('wins2').innerText=w2; document.getElementById('shareBtn').style.display='inline-block';}
+},1000);};
+function share(){let n1=document.getElementById('label1').innerText, n2=document.getElementById('label2').innerText; let t=`⚡ CLICK RUSH 2 PLAYER! ${lastWinner} Can you beat us? Play here: https://kntobeko26-cmyk.github.io/click-speed-game/`; window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
 </script></body></html>
