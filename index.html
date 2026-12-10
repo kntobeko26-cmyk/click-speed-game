@@ -1,53 +1,41 @@
 
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Click Speed Game</title>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>⚡ Ntobeko's Click Rush</title>
 <style>
-body { font-family: Arial; text-align: center; background: #111; color: white; padding: 20px; }
-h1 { color: #00ff88; }
-#score { font-size: 60px; margin: 20px; }
-#time { font-size: 24px; }
-#clickBtn { background: #00ff88; border: none; padding: 40px 60px; font-size: 28px; border-radius: 20px; margin-top: 20px; }
-#startBtn { background: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 10px; margin-top: 20px; }
-</style>
-</head>
-<body>
-<h1>CLICK SPEED GAME</h1>
-<p>Tap as fast as you can in 10 seconds!</p>
-<div id="time">Time: 10</div>
-<div id="score">0</div>
-<button id="clickBtn" disabled>CLICK ME!</button><br>
-<button id="startBtn">START GAME</button>
+body{font-family:system-ui,Arial;text-align:center;background:#0f0f0f;color:#fff;padding:16px;margin:0;overflow:hidden}
+h1{color:#ffcc00;font-size:28px;margin:8px 0} .top{display:flex;justify-content:space-between;max-width:400px;margin:0 auto;background:#1a1a1a;padding:10px 14px;border-radius:12px;font-weight:800}
+#score{font-size:60px;font-weight:900;color:#00ff88;margin:6px} #time{font-size:22px}
+#arena{position:relative;height:320px;background:#1a1a1a;border:2px solid #333;border-radius:20px;margin:12px auto;max-width:400px;overflow:hidden}
+#clickBtn{position:absolute;width:110px;height:110px;border-radius:50%;background:#00ff88;border:none;font-size:18px;font-weight:900;cursor:pointer;transition:all .15s;box-shadow:0 0 20px #00ff88}
+#clickBtn.gold{background:#ffcc00;box-shadow:0 0 25px #ffcc00;transform:scale(1.2)}
+#clickBtn.bomb{background:#ff2222;box-shadow:0 0 25px red}
+.btn{padding:13px 22px;border-radius:12px;border:none;font-weight:900;font-size:16px;cursor:pointer}
+.btn-green{background:#25D366}.btn-yellow{background:#ffcc00}
+#combo{color:#ffcc00;font-weight:900;height:20px}
+</style></head><body>
+<h1>⚡ CLICK RUSH ⚡</h1><p style="color:#aaa;margin:4px">Tap the button! Gold = +5, Red = -5, Don't miss!</p>
+<div class="top"><span>🏆 Best: <span id="best">0</span></span><span>⭐ Level: <span id="level">1</span></span><span>⏱️ <span id="time">10</span>s</span></div>
+<div id="score">0</div><div id="combo"></div>
+<div id="arena"><button id="clickBtn" disabled>CLICK!</button></div>
+<button class="btn btn-yellow" id="startBtn">▶️ START GAME</button>
 <p id="result"></p>
+<button class="btn btn-green" id="shareBtn" style="display:none" onclick="share()">📲 Share My Score on WhatsApp</button>
 <script>
-let score = 0;
-let timeLeft = 10;
-let timer = null;
-let playing = false;
-const clickBtn = document.getElementById('clickBtn');
-const startBtn = document.getElementById('startBtn');
-const scoreEl = document.getElementById('score');
-const timeEl = document.getElementById('time');
-const resultEl = document.getElementById('result');
-clickBtn.onclick = () => { if (!playing) return; score++; scoreEl.textContent = score; };
-startBtn.onclick = () => {
-score = 0; timeLeft = 10; playing = true;
-scoreEl.textContent = 0; timeEl.textContent = "Time: 10"; resultEl.textContent = "";
-clickBtn.disabled = false; startBtn.disabled = true; startBtn.textContent = "PLAYING...";
-timer = setInterval(() => {
-timeLeft--; timeEl.textContent = "Time: " + timeLeft;
-if (timeLeft <= 0) {
-clearInterval(timer); playing = false; clickBtn.disabled = true; startBtn.disabled = false; startBtn.textContent = "PLAY AGAIN";
-resultEl.textContent = "Done! Your score: " + score + " clicks!";
-}
-}, 1000);
-};
-</script>
-</body>
-</html>
-Step 3: Save it
-After you paste, scroll up and tap the green button "Commit changes..."
-
-
+let score=0,timeLeft=10,timer=null,playing=false,combo=0,level=1;
+let best=localStorage.getItem('best')||0; document.getElementById('best').innerText=best;
+const btn=document.getElementById('clickBtn'), arena=document.getElementById('arena');
+function moveBtn(){let x=Math.random()*(arena.clientWidth-110), y=Math.random()*(arena.clientHeight-110); btn.style.left=x+'px'; btn.style.top=y+'px';
+let r=Math.random(); if(r<0.18){btn.className='';btn.classList.add('gold');btn.innerText='GOLD +5'} else if(r<0.30){btn.className='';btn.classList.add('bomb');btn.innerText='💣 -5'} else {btn.className='';btn.innerText='CLICK!'}}
+btn.onclick=()=>{if(!playing)return; if(btn.classList.contains('gold')){score+=5;combo++} else if(btn.classList.contains('bomb')){score=Math.max(0,score-5);combo=0} else {score+=1;combo++}
+document.getElementById('score').innerText=score;
+document.getElementById('combo').innerText=combo>=3?`🔥 COMBO x${combo} !!!`:''; moveBtn();}
+document.getElementById('startBtn').onclick=()=>{score=0;combo=0;level=1;timeLeft=10;playing=true;document.getElementById('score').innerText=0;document.getElementById('result').innerText='';document.getElementById('shareBtn').style.display='none';document.getElementById('startBtn').innerText='PLAYING...';btn.disabled=false;moveBtn();
+clearInterval(timer); timer=setInterval(()=>{timeLeft--;document.getElementById('time').innerText=timeLeft;
+if(timeLeft==7){level=2;document.getElementById('level').innerText=2}
+if(timeLeft==3){level=3;document.getElementById('level').innerText=3}
+if(timeLeft<=0){clearInterval(timer);playing=false;btn.disabled=true;document.getElementById('startBtn').innerText='PLAY AGAIN';
+let msg=score>60?"👑 YOU ARE A LEGEND!":score>35?"🔥 FAST HANDS!":score>15?"👍 Nice!":"😅 Try Again!"; document.getElementById('result').innerText=`Done! Score: ${score} - ${msg}`;
+if(score>best){best=score;localStorage.setItem('best',best);document.getElementById('best').innerText=best} document.getElementById('shareBtn').style.display='inline-block';}
+},1000);}
+function share(){let t=`I just scored ${score} in CLICK RUSH! ⚡ Can you beat me? Play here: https://kntobeko26-cmyk.github.io/click-speed-game/`; window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+</script></body></html>
